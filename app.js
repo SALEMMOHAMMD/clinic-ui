@@ -388,7 +388,7 @@ function screenVisit() {
     ${section('متابعة', '', `<div class="block"><div class="b-text">متابعة ${c.follow} · ${c.followNote}</div></div>`)}
     <div class="actionbar">
       <button class="btn primary" id="save">${S.saved ? 'اتحفظت ✓' : 'حفظ الزيارة'}</button>
-      <button class="btn quiet" data-go="money" style="flex:0 0 120px">فاتورة</button>
+      ${S.role === 'reception' ? `<button class="btn quiet" data-go="money" style="flex:0 0 120px">فاتورة</button>` : ''}
     </div>`;
 }
 
