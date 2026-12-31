@@ -1,42 +1,43 @@
 /* ============================================================
-   عيادتي بلس — Clinico direction, clickable prototype
-   Two roles, one set of parts: the receptionist's product and the doctor's
-   product share rows, rules and type, and differ in what each one is for.
+   عيادتي بلس — native app direction
    Demo data is the clinic system's own seed (Nour Clinic / عيادة النور,
-   د. سارة أحمد cardiology 350, د. عمر خالد dermatology 250, follow-up 175,
-   INV-2026-xxxx numbering, the same patients and their allergies).
+   د. سارة أحمد قلب 350، د. عمر خالد جلدية 250، متابعة 175، INV-2026-xxxx).
    ============================================================ */
 
-const money = n => n.toLocaleString('en-US');
+const fmt = n => n.toLocaleString('en-US');
 
+/* ---------- icons ---------- */
+const I = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.2" y="5" width="17.6" height="15.8" rx="4"/><path d="M8 3v4M16 3v4M3.2 10.2h17.6"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9.2" cy="8.4" r="3.3"/><path d="M3.6 19.2c.5-3.1 2.8-4.8 5.6-4.8s5.1 1.7 5.6 4.8"/><path d="M16.2 5.7a3 3 0 0 1 0 5.6M17.8 14.9c1.9.6 3 2 3.4 4.3"/></svg>',
+  note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6.5 3.2h8.2l3.8 3.9v13.7H6.5z"/><path d="M14.4 3.4v4h4"/><path d="M9.4 13h6M9.4 16.4h4.2"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.2" y="6.4" width="17.6" height="13" rx="4"/><path d="M3.2 10.6h17.6"/><circle cx="16.6" cy="15" r="1.15" fill="currentColor" stroke="none"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.6l4.4 4.4L19 7.6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6L20 20"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3.2 2"/></svg>'
+};
+
+/* ---------- data ---------- */
 const D = {
-  clinic: { name: 'عيادة النور', code: 'NOUR-1001' },
+  clinic: { name: 'عيادة النور', code: 'NOUR-1001', hours: '9:00 – 17:00' },
   doctors: {
-    sara: { name: 'د. سارة أحمد', spec: 'قلب' },
-    omar: { name: 'د. عمر خالد', spec: 'جلدية' }
+    sara: { name: 'د. سارة أحمد', short: 'سارة', spec: 'قلب', fee: 350, follow: 175 },
+    omar: { name: 'د. عمر خالد', short: 'عمر', spec: 'جلدية', fee: 250, follow: 175 }
   },
   patients: {
-    p1: { name: 'أحمد مصطفى', sex: 'ذكر', age: 46, file: '0001', phone: '0101 234 5678', doc: 'sara',
-          blood: 'A+', nid: '28003140101234', addr: 'شبرا الخيمة — شارع النيل',
-          allergies: 'بنسلين', chronic: 'ارتفاع ضغط الدم', last: '6 ديسمبر', vit: '130/85 · 82 كجم' },
-    p2: { name: 'فاطمة إبراهيم', sex: 'أنثى', age: 34, file: '0002', phone: '0102 345 6789', doc: 'omar',
-          blood: 'O+', nid: '29207210101235', addr: 'القاهرة — مدينة نصر',
-          allergies: 'لا يوجد', chronic: 'أنيميا نقص حديد', last: '6 ديسمبر', vit: '—' },
-    p3: { name: 'محمود علي', sex: 'ذكر', age: 51, file: '0003', phone: '0103 456 7890', doc: 'sara',
-          blood: 'B+', nid: '—', addr: 'الجيزة — الدقي',
-          allergies: 'أسبرين وNSAIDs', chronic: 'ارتفاع ضغط الدم', last: '18 نوفمبر', vit: '145/95 · 88 كجم' },
-    p4: { name: 'نورهان سمير', sex: 'أنثى', age: 28, file: '0004', phone: '0104 567 8901', doc: 'omar',
-          blood: 'AB+', nid: '—', addr: 'القاهرة — المعادي', allergies: 'لا يوجد', chronic: 'لا يوجد', last: '20 أكتوبر', vit: '—' },
-    p5: { name: 'خالد يوسف', sex: 'ذكر', age: 41, file: '0005', phone: '0105 678 9012', doc: 'sara',
-          blood: 'A+', nid: '—', addr: 'القاهرة — مصر الجديدة', allergies: 'لا يوجد', chronic: 'لا يوجد', last: '2 نوفمبر', vit: '120/80 · 79 كجم' },
-    p6: { name: 'سلمى عبد الله', sex: 'أنثى', age: 39, file: '0006', phone: '0106 789 0123', doc: 'sara',
-          blood: 'O−', nid: '—', addr: 'القاهرة — الزمالك', allergies: 'لا يوجد', chronic: 'لا يوجد', last: 'أول زيارة', vit: '—' },
-    p7: { name: 'يوسف الشريف', sex: 'ذكر', age: 23, file: '0007', phone: '0107 890 1234', doc: 'omar',
-          blood: 'A+', nid: '—', addr: 'شبرا الخيمة', allergies: 'لا يوجد', chronic: 'لا يوجد', last: 'أول زيارة', vit: '—' },
-    p8: { name: 'هدى فتحي', sex: 'أنثى', age: 57, file: '0008', phone: '0108 901 2345', doc: 'omar',
-          blood: 'B+', nid: '—', addr: 'القاهرة — شبرا', allergies: 'سلفا', chronic: 'سكري نوع 2', last: '9 نوفمبر', vit: '—' },
-    p9: { name: 'منى رشدي', sex: 'أنثى', age: 31, file: '0009', phone: '0109 012 3456', doc: 'sara',
-          blood: 'A+', nid: '—', addr: 'القاهرة — حلوان', allergies: 'لا يوجد', chronic: 'لا يوجد', last: '12 سبتمبر', vit: '—' }
+    p1: { name: 'أحمد مصطفى', sex: 'ذكر', age: 46, file: '0001', phone: '0101 234 5678', doc: 'sara', blood: 'A+', nid: '28003140101234', addr: 'شبرا الخيمة — شارع النيل', allergies: 'بنسلين', chronic: 'ارتفاع ضغط الدم', last: '6 ديسمبر', vit: '130/85' },
+    p2: { name: 'فاطمة إبراهيم', sex: 'أنثى', age: 34, file: '0002', phone: '0102 345 6789', doc: 'omar', blood: 'O+', nid: '29207210101235', addr: 'القاهرة — مدينة نصر', allergies: '', chronic: 'أنيميا نقص حديد', last: '6 ديسمبر', vit: '—' },
+    p3: { name: 'محمود علي', sex: 'ذكر', age: 51, file: '0003', phone: '0103 456 7890', doc: 'sara', blood: 'B+', nid: '—', addr: 'الجيزة — الدقي', allergies: 'أسبرين وNSAIDs', chronic: 'ارتفاع ضغط الدم', last: '18 نوفمبر', vit: '145/95' },
+    p4: { name: 'نورهان سمير', sex: 'أنثى', age: 28, file: '0004', phone: '0104 567 8901', doc: 'omar', blood: 'AB+', nid: '—', addr: 'القاهرة — المعادي', allergies: '', chronic: '', last: '20 أكتوبر', vit: '—' },
+    p5: { name: 'خالد يوسف', sex: 'ذكر', age: 41, file: '0005', phone: '0105 678 9012', doc: 'sara', blood: 'A+', nid: '—', addr: 'القاهرة — مصر الجديدة', allergies: '', chronic: '', last: '2 نوفمبر', vit: '120/80' },
+    p6: { name: 'سلمى عبد الله', sex: 'أنثى', age: 39, file: '0006', phone: '0106 789 0123', doc: 'sara', blood: 'O−', nid: '—', addr: 'القاهرة — الزمالك', allergies: '', chronic: '', last: 'أول زيارة', vit: '—' },
+    p7: { name: 'يوسف الشريف', sex: 'ذكر', age: 23, file: '0007', phone: '0107 890 1234', doc: 'omar', blood: 'A+', nid: '—', addr: 'شبرا الخيمة', allergies: '', chronic: '', last: 'أول زيارة', vit: '—' },
+    p8: { name: 'هدى فتحي', sex: 'أنثى', age: 57, file: '0008', phone: '0108 901 2345', doc: 'omar', blood: 'B+', nid: '—', addr: 'القاهرة — شبرا', allergies: 'سلفا', chronic: 'سكري نوع 2', last: '9 نوفمبر', vit: '—' },
+    p9: { name: 'منى رشدي', sex: 'أنثى', age: 31, file: '0009', phone: '0109 012 3456', doc: 'sara', blood: 'A+', nid: '—', addr: 'القاهرة — حلوان', allergies: '', chronic: '', last: '12 سبتمبر', vit: '—' }
   },
   appts: [
     { t: '09:00', p: 'p1', type: 'كشف قلب', doc: 'sara', st: 'خلص', amt: 350, inv: 'INV-2026-0012', paid: true, dx: 'ضغط مستقر — نفس الجرعة' },
@@ -81,505 +82,483 @@ const D = {
     p2: [{ no: 'INV-2026-0013', amt: 175, st: 'مدفوعة', d: '31/12' }],
     p3: [{ no: 'INV-2026-0014', amt: 350, st: 'مفتوحة', d: '31/12' }]
   },
+  consult: {
+    p1: { note: 'متابعة', complaint: 'بيتابع الضغط. قياس البيت آخر أسبوع 140/90 تقريباً، ومفيش دوخة ولا صداع.', bp: '130/85', pulse: '88', temp: '37.0', w: '82', h: '174', bmi: '27.1', dx: 'ارتفاع ضغط الدم — مستقر على نفس الجرعة', follow: '21 يناير', followNote: 'بعد 3 أسابيع' },
+    p3: { note: 'كشف', complaint: 'صداع من يومين، وقراءة الضغط في البيت 150/95. بياكل مالح كتير وبيبطل الدوا لما يبقى كويس.', bp: '145/95', pulse: '92', temp: '36.8', w: '88', h: '172', bmi: '29.7', dx: 'ارتفاع ضغط الدم — غير منتظم، محتاج تعديل الجرعة', follow: '14 يناير', followNote: 'بعد أسبوعين' }
+  },
   rx: [
     { d: 'Norvasc 5 mg', ing: 'أملوديبين', dose: 'قرص', freq: 'مرة يومياً', days: 30 },
     { d: 'Aspocid 75 mg', ing: 'أسبرين', dose: 'قرص', freq: 'مرة يومياً', days: 30 }
   ],
-  consult: {
-    p1: { note: 'متابعة', complaint: 'بيتابع الضغط. قياس البيت آخر أسبوع 140/90 تقريباً، ومفيش دوخة ولا صداع.',
-          bp: '130/85', pulse: '88', temp: '37.0', w: '82', h: '174', bmi: '27.1',
-          dx: 'ارتفاع ضغط الدم — مستقر على نفس الجرعة', dxNote: 'ضغط مستقر', followNote: 'بعد 3 أسابيع',
-          follow: 'متابعة 21 يناير · قياس الضغط في البيت وتسجيله' },
-    p3: { note: 'كشف', complaint: 'صداع من يومين، وقراءة الضغط في البيت 150/95. بياكل مالح كتير وبيبطل الدوا لما يبقى كويس.',
-          bp: '145/95', pulse: '92', temp: '36.8', w: '88', h: '172', bmi: '29.7',
-          dx: 'ارتفاع ضغط الدم — غير منتظم، محتاج تعديل الجرعة', dxNote: 'ضغط غير منتظم', followNote: 'بعد أسبوعين',
-          follow: 'متابعة بعد أسبوعين · تسجيل الضغط مرتين في اليوم' }
-  },
+  drugs: [
+    { d: 'Norvasc 5 mg', ing: 'أملوديبين' },
+    { d: 'Concor 5 mg', ing: 'بيسوبرولول' },
+    { d: 'Augmentin 1 g', ing: 'أموكسيسيلين', pen: true },
+    { d: 'Aspocid 75 mg', ing: 'أسبرين', asp: true }
+  ],
+  expenses: [{ t: '11:00', d: 'جوانتي وسرنجات', k: 'مستلزمات', amt: 150 }],
   share: [
-    { d: '31/12', p: 'p1', type: 'كشف قلب', base: 350, amt: 140 },
-    { d: '29/12', p: 'p5', type: 'متابعة', base: 175, amt: 70 },
-    { d: '28/12', p: 'p6', type: 'كشف قلب', base: 350, amt: 140 },
-    { d: '24/12', p: 'p3', type: 'كشف قلب', base: 350, amt: 140 }
+    { d: '31/12', p: 'p1', type: 'كشف قلب', amt: 140 },
+    { d: '29/12', p: 'p5', type: 'متابعة', amt: 70 },
+    { d: '28/12', p: 'p6', type: 'كشف قلب', amt: 140 },
+    { d: '24/12', p: 'p3', type: 'كشف قلب', amt: 140 }
   ]
 };
 
 const NAV = {
-  reception: [['home', 'الاستقبال'], ['file', 'الملف'], ['money', 'الفلوس']],
-  doctor: [['home', 'النهاردة'], ['file', 'الملف'], ['visit', 'الزيارة'], ['share', 'نصيبي']]
+  reception: [['home', 'اليوم', 'cal'], ['patients', 'المرضى', 'users'], ['money', 'الفلوس', 'wallet']],
+  doctor: [['home', 'النهاردة', 'cal'], ['patients', 'المرضى', 'users'], ['visit', 'الزيارة', 'note'], ['share', 'نصيبي', 'wallet']]
 };
 
 const S = {
-  role: 'reception',
-  screen: 'home',
-  patient: 'p1',
-  open: { c: 1, v: 1, x: 0, dx: 1, rx: 1 },
-  saved: false, closed: false, added: 0
+  role: 'reception', screen: 'home', patient: 'p1',
+  booking: { doc: 'sara', day: 0, slot: null, q: '' },
+  q: '', saved: false, closed: false, added: false, sheet: null, tab: 'all'
 };
 
 const P = () => D.patients[S.patient];
+const initials = n => n.trim().charAt(0);
 const myAppts = () => D.appts.filter(a => a.doc === 'sara');
+const isReception = () => S.role === 'reception';
 
-/* ---------- patient strip: identical position and geometry on every screen ---------- */
-function strip() {
-  if (S.screen === 'home' && S.role === 'reception') {
-    return `<div class="ps-name">قائمة النهاردة</div>
-      <div class="ps-meta">9 مواعيد · د. سارة أحمد و د. عمر خالد · من <b>9:00</b> لـ <b>17:00</b> · استقبال: منى حسن</div>`;
-  }
-  if (S.screen === 'home') {
-    const m = myAppts();
-    return `<div class="ps-name">النهاردة · د. سارة أحمد</div>
-      <div class="ps-meta">${m.length} مواعيد ليك · <b>1 عندك</b> · 1 مستني · 2 جايين · 1 ملغي · قلب</div>`;
-  }
-  if (S.screen === 'money') {
-    return `<div class="ps-name">الفلوس · النهاردة</div>
-      <div class="ps-meta">9 فواتير · <b>2 مدفوعة</b> · 7 مفتوحة · الخزنة مفتوحة · استقبال: منى حسن</div>`;
-  }
-  if (S.screen === 'share') {
-    return `<div class="ps-name">نصيبي · د. سارة أحمد</div>
-      <div class="ps-meta">40% من الكشف والمتابعة · بيتحسب بعد تحصيل الفاتورة</div>`;
-  }
-  const p = P();
-  return `<div class="ps-name">${p.name}</div>
-    <div class="ps-meta">${p.sex} · ${p.age} سنة · ملف <b>${p.file}</b> · ${D.doctors[p.doc].name} · آخر زيارة ${p.last}</div>`;
+/* ---------- small builders ---------- */
+const chev = '<span class="r-chev">' + I.chev + '</span>';
+
+function row({ lead = '', title, sub = '', value = '', state = '', chevron = true, act = '', extra = '' }) {
+  const inner = `
+    ${lead ? `<span class="r-lead">${lead}</span>` : ''}
+    <span class="r-main"><span class="r-title">${title}</span>${sub ? `<span class="r-sub">${sub}</span>` : ''}</span>
+    ${state ? `<span class="state ${state}">${stateText(state)}</span>` : ''}
+    ${value ? `<span class="r-value">${value}</span>` : ''}
+    ${chevron ? chev : ''}`;
+  const attrs = act ? ` ${act}` : '';
+  return `<button class="row"${attrs}>${inner}</button>`;
 }
 
-/* ---------- reception home: the queue ---------- */
-function receptionHome() {
+function stateText(cls) {
+  return { booked: 'محجوز', arrived: 'وصل', in: 'عند الدكتور', done: 'خلص', cancelled: 'ملغي' }[cls] || '';
+}
+
+function stateOf(a) {
+  return { 'محجوز': 'booked', 'وصل': 'arrived', 'عند الدكتور': 'in', 'خلص': 'done', 'ملغي': 'cancelled' }[a.st];
+}
+
+function section(label, meta, body) {
+  return `<section class="section"><div class="label"><h2>${label}</h2>${meta ? `<span class="l-meta">${meta}</span>` : ''}</div>${body}</section>`;
+}
+
+function heroReception() {
   const done = D.appts.filter(a => a.st === 'خلص').length;
   const wait = D.appts.filter(a => a.st === 'وصل' || a.st === 'عند الدكتور').length;
-  const collected = D.appts.filter(a => a.paid).reduce((s, a) => s + a.amt, 0);
-  const rows = D.appts.map(a => {
-    const p = D.patients[a.p];
-    const cls = a.st === 'عند الدكتور' ? 'row r-day now' : 'row r-day';
-    const stc = a.st === 'خلص' ? 'st-done' : a.st === 'ملغي' ? 'st-void' : a.st === 'محجوز' ? 'st-booked' : a.st === 'عند الدكتور' ? 'st-in' : 'st-wait';
-    return `<button class="${cls}" data-patient="${a.p}">
-      <span class="c-time">${a.t}</span>
-      <span class="c-name">${p.name}</span>
-      <span class="c-type">${a.type}</span>
-      <span class="c-state ${stc}">${a.st}</span>
-      <span class="c-amt">${money(a.amt)}</span>
-      <span class="c-chev">‹</span>
-    </button>`;
-  }).join('');
-
-  return `
-  <div class="kpis">
-    <div class="kpi"><div class="k-l">مواعيد</div><div class="k-v">${9 + S.added}</div></div>
-    <div class="kpi"><div class="k-l">خلص</div><div class="k-v">${done}</div></div>
-    <div class="kpi"><div class="k-l">مستني</div><div class="k-v">${wait}</div></div>
-    <div class="kpi"><div class="k-l">محصّل · ج.م</div><div class="k-v">${money(collected)}</div></div>
-  </div>
-
-  <div class="actions">
-    <button class="act primary" id="add">حجز جديد</button>
-    <span class="spacer"></span>
-    <button class="act quiet" data-go="money">الفلوس</button>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>الطابور</h2><span class="sec-meta">9 مواعيد</span></div>
-    <div class="thead r-day"><span>الوقت</span><span>المريض</span><span>النوع</span><span>الحالة</span><span class="c-amt">المبلغ</span><span></span></div>
-    ${rows}
-    ${S.added ? `<div class="row r-day"><span class="c-time">14:00</span><span class="c-name">سارة منير</span><span class="c-type">كشف قلب</span><span class="c-state st-booked">محجوز</span><span class="c-amt">350</span><span class="c-chev">‹</span></div>` : ''}
-  </div>
-
-  <div class="foot">
-    تحليلين مستنيين نتيجة لفاطمة إبراهيم · فاتورة قديمة مفتوحة بـ 225 ج.م ·
-    <a href="#" data-go="money">افتح الفلوس</a>
+  const left = D.appts.filter(a => a.st === 'محجوز').length;
+  const pct = Math.round(done / D.appts.length * 100);
+  return `<div class="hero">
+    <div class="h-top">
+      <span class="h-clinic">${D.clinic.name}</span>
+      <span class="roleswitch">${roleSwitchHTML()}</span>
+    </div>
+    <div class="h-big">${D.appts.length} مواعيد النهاردة</div>
+    <div class="h-sub">${done} خلصوا · ${wait} مستنيين · ${left} لسه جايين</div>
+    <div class="h-progress"><span style="width:${pct}%"></span></div>
+    <div class="h-actions">
+      <button class="pill" data-go="booking">${I.plus}حجز موعد</button>
+      <button class="pill" data-act="arrive">${I.check}تسجيل وصول</button>
+      <button class="pill" data-go="money">${I.wallet}تحصيل</button>
+    </div>
   </div>`;
 }
 
-/* ---------- doctor home: a worklist, not a queue ---------- */
-function doctorHome() {
+function heroDoctor() {
+  const m = myAppts();
+  const done = m.filter(a => a.st === 'خلص').length;
+  const pct = Math.round(done / m.length * 100);
+  return `<div class="hero">
+    <div class="h-top">
+      <span class="h-clinic">صباح الخير، ${D.doctors.sara.short}</span>
+      <span class="roleswitch">${roleSwitchHTML()}</span>
+    </div>
+    <div class="h-big">${m.length} مرضى النهاردة</div>
+    <div class="h-sub">${done} خلصوا · 1 عندك دلوقتي · 2 جايين</div>
+    <div class="h-progress"><span style="width:${pct}%"></span></div>
+  </div>`;
+}
+
+function roleSwitchHTML() {
+  return `<button data-role="reception" class="${S.role === 'reception' ? 'on' : ''}">استقبال</button>
+          <button data-role="doctor" class="${S.role === 'doctor' ? 'on' : ''}">دكتور</button>`;
+}
+
+function topBar(title, { back = '', sub = '', act = '', roleSwitch = false } = {}) {
+  return `<div class="top">
+    <div class="t-row">
+      ${back ? `<button class="t-back" data-go="${back}">${I.back}${title}</button>` : `<h1>${title}</h1>`}
+      ${roleSwitch ? `<span class="roleswitch">${roleSwitchHTML()}</span>` : (act || '')}
+    </div>
+    ${sub ? `<div class="t-sub">${sub}</div>` : ''}
+  </div>`;
+}
+
+function patientBar() {
+  const p = P();
+  return `<div class="patientbar">
+    <div class="p-avatar">${initials(p.name)}</div>
+    <div class="p-main">
+      <div class="p-name">${p.name}</div>
+      <div class="p-meta">${p.age} سنة · ملف ${p.file} · ${D.doctors[p.doc].name}</div>
+    </div>
+    ${p.allergies ? `<span class="p-flag">حساسية</span>` : ''}
+  </div>`;
+}
+
+/* ---------- screens ---------- */
+function screenHome() {
+  if (isReception()) {
+    const rows = D.appts.map(a => row({
+      lead: a.t,
+      title: D.patients[a.p].name,
+      sub: `${a.type} · ${D.doctors[a.doc].name.replace('د. ', '')} · ${fmt(a.amt)} ج.م`,
+      state: stateOf(a),
+      chevron: true,
+      act: `data-patient="${a.p}"`
+    })).join('');
+    return `${heroReception()}
+      ${section('الطابور', `${D.appts.length} مواعيد`, `<div class="rows">${rows}</div>`)}
+      ${section('الفلوس النهاردة', '', `<div class="rows">
+        <div class="stat"><span class="s-k">محصّل</span><span class="s-v">525<small>ج.م</small></span></div>
+        <div class="stat"><span class="s-k">مستحق على المرضى</span><span class="s-v">775<small>ج.م</small></span></div>
+      </div>`)}
+      <div class="note">الخزنة مفتوحة · استقبال: منى حسن · ${D.clinic.hours}</div>`;
+  }
+
   const m = myAppts();
   const inRoom = m.find(a => a.st === 'عند الدكتور');
   const next = m.filter(a => a.st === 'وصل' || a.st === 'محجوز');
   const done = m.filter(a => a.st === 'خلص');
+  const p = D.patients[inRoom.p];
 
-  const nowBlock = inRoom ? `
-    <div class="nowblock">
-      <div class="nb-l">عندك في الأوضة</div>
-      <button class="nb-name" data-patient="${inRoom.p}">${D.patients[inRoom.p].name}</button>
-      <div class="nb-meta">${inRoom.t} · ${inRoom.type} · ملف ${D.patients[inRoom.p].file} · ${D.patients[inRoom.p].age} سنة · ${D.patients[inRoom.p].sex}</div>
-      <div class="nb-alert">حساسية ${D.patients[inRoom.p].allergies} · ضغط آخر زيارة ${D.patients[inRoom.p].vit}</div>
-      <div class="nb-act"><button class="act primary" data-openvisit="${inRoom.p}">افتح الزيارة</button></div>
-    </div>` : '';
+  const nowPanel = `<div class="nowcard">
+    <div class="n-label">دلوقتي عندك</div>
+    <div class="n-top">
+      <div class="n-avatar">${initials(p.name)}</div>
+      <div>
+        <div class="n-name">${p.name}</div>
+        <div class="n-meta">${inRoom.t} · ${inRoom.type} · ملف ${p.file} · ${p.age} سنة</div>
+      </div>
+    </div>
+    ${p.allergies ? `<div class="n-alert">حساسية ${p.allergies}</div>` : ''}
+    <div class="n-vit"><span>ضغط آخر زيارة</span><strong>${p.vit}</strong></div>
+    <button class="btn primary" data-patient="${inRoom.p}" data-go="visit">افتح الزيارة</button>
+  </div>`;
 
-  const nextRows = next.map(a => `
-    <button class="row r-visit" data-patient="${a.p}">
-      <span class="c-time">${a.t}</span>
-      <span class="c-stack"><span class="c-name">${D.patients[a.p].name}</span><span class="c-sub">${a.type}</span></span>
-      <span class="c-state ${a.st === 'وصل' ? 'st-wait' : 'st-booked'}">${a.st}</span>
-      <span class="c-amt"></span>
-      <span class="c-chev">‹</span>
-    </button>`).join('');
-
-  const doneRows = done.map(a => `
-    <button class="row r-visit" data-patient="${a.p}">
-      <span class="c-time">${a.t}</span>
-      <span class="c-stack"><span class="c-name">${D.patients[a.p].name}</span><span class="c-sub">${a.dx}</span></span>
-      <span class="c-state st-done">خلص</span>
-      <span class="c-amt"></span>
-      <span class="c-chev">‹</span>
-    </button>`).join('');
-
-  return `
-  ${nowBlock}
-
-  <div class="sec">
-    <div class="sec-h"><h2>بعد كده</h2><span class="sec-meta">${next.length}</span></div>
-    ${nextRows}
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>خلصوا النهاردة</h2><span class="sec-meta">${done.length}</span></div>
-    ${doneRows}
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>محتاج مراجعة</h2></div>
-    <button class="row r-visit" data-patient="p2">
-      <span class="c-time">31/12</span>
-      <span class="c-stack"><span class="c-name">فاطمة إبراهيم — HbA1c 6.1</span><span class="c-sub">أعلى من الطبيعي · نتيجة من د. عمر خالد</span></span>
-      <span class="c-state st-in">راجعها</span>
-      <span class="c-amt"></span>
-      <span class="c-chev">‹</span>
-    </button>
-  </div>
-
-  <div class="foot">شاشتك فيها مرضاك وملفاتهم بس. الفلوس والمواعيد الجديدة على شاشة الاستقبال.</div>`;
+  return `${heroDoctor()}
+    <div class="pad" style="padding-top:var(--sp5)">${nowPanel}</div>
+    ${section('بعد كده', `${next.length}`, `<div class="rows">${next.map(a => row({
+      lead: a.t, title: D.patients[a.p].name, sub: a.type, state: stateOf(a), act: `data-patient="${a.p}"`
+    })).join('')}</div>`)}
+    ${section('خلصوا النهاردة', `${done.length}`, `<div class="rows">${done.map(a => row({
+      lead: a.t, title: D.patients[a.p].name, sub: a.dx, state: 'done', act: `data-patient="${a.p}"`
+    })).join('')}</div>`)}
+    <div class="note">شاشتك فيها مرضاك وملفاتهم بس. الفلوس والمواعيد الجديدة على شاشة الاستقبال.</div>`;
 }
 
-/* ---------- patient file ---------- */
-function file() {
+function screenPatients() {
+  const q = S.q.trim();
+  const list = Object.entries(D.patients).filter(([k, p]) =>
+    (!q || p.name.includes(q) || p.phone.includes(q)) && (S.tab === 'all' || D.appts.some(a => a.p === k)));
+  const rows = list.map(([k, p]) => row({
+    title: p.name, sub: `${p.age} سنة · ${p.phone}`, value: p.last, chevron: true, act: `data-patient="${k}"`
+  })).join('');
+
+  return `${topBar('المرضى', { roleSwitch: true })}
+    <div class="pad" style="padding-top:var(--sp3)">
+      <div class="field">${I.search}<input id="q" placeholder="ابحث بالاسم أو الموبايل" value="${q}"></div>
+    </div>
+    <div class="pad" style="padding-top:var(--sp3)">
+      <div class="segmented">
+        <button data-tab="all" class="${S.tab === 'all' ? 'on' : ''}">كل المرضى</button>
+        <button data-tab="today" class="${S.tab === 'today' ? 'on' : ''}">النهاردة</button>
+      </div>
+    </div>
+    ${section(`${list.length} مريض`, '', `<div class="rows">${rows || '<div class="empty">مفيش نتايج بالاسم ده.</div>'}</div>`)}
+    <div class="note">اضغط على أي مريض يفتح ملفه كامل.</div>`;
+}
+
+function screenFile() {
   const p = P();
   const vs = D.visits[S.patient] || [];
   const inv = D.invoices[S.patient] || [];
   const labs = D.labs[S.patient] || [];
-  const reception = S.role === 'reception';
+  const r = isReception();
 
-  const vrows = vs.length ? vs.map(v => `
-    <${reception ? 'div' : 'button'} class="row r-visit"${reception ? '' : ' data-go="visit"'}>
-      <span class="c-time">${v.d}</span>
-      <span class="c-stack"><span class="c-name">${v.dx}</span><span class="c-sub">${v.doc}</span></span>
-      <span class="c-state ${v.open ? 'st-in' : 'st-done'}">${v.open ? 'مفتوحة' : 'مقفولة'}</span>
-      <span class="c-amt">${reception ? money(v.amt) : ''}</span>
-      <span class="c-chev">${reception ? '' : '‹'}</span>
-    </${reception ? 'div' : 'button'}>`).join('')
-    : `<div class="foot">مفيش زيارات قبل كده. دي أول زيارة للمريض.</div>`;
+  const alerts = `<div class="rows">
+      <div class="stat"><span class="s-k">حساسية</span><span class="s-v" style="font-size:var(--t-head);color:${p.allergies ? 'var(--alert)' : 'var(--ink)'}">${p.allergies || 'لا يوجد'}</span></div>
+      <div class="stat"><span class="s-k">أمراض مزمنة</span><span class="s-v" style="font-size:var(--t-head)">${p.chronic || 'لا يوجد'}</span></div>
+      <div class="stat"><span class="s-k">آخر قياس ضغط</span><span class="s-v" style="font-size:var(--t-head)">${p.vit}</span></div>
+    </div>`;
 
-  const irows = inv.length ? inv.map(i => `
-    <div class="row r-day">
-      <span class="c-time">${i.d}</span>
-      <span class="c-name"><bdi dir="ltr">${i.no}</bdi></span>
-      <span class="c-type"></span>
-      <span class="c-state ${i.st === 'مدفوعة' ? 'st-done' : 'st-wait'}">${i.st}</span>
-      <span class="c-amt">${money(i.amt)}</span>
-      <span class="c-chev"></span>
-    </div>`).join('')
-    : `<div class="foot">مفيش فواتير.</div>`;
+  const data = `<div class="rows">
+      <div class="stat"><span class="s-k">الموبايل</span><span class="s-v" style="font-size:var(--t-body)">${p.phone}</span></div>
+      <div class="stat"><span class="s-k">النوع والسن</span><span class="s-v" style="font-size:var(--t-body)">${p.sex} · ${p.age} سنة</span></div>
+      <div class="stat"><span class="s-k">فصيلة الدم</span><span class="s-v" style="font-size:var(--t-body)">${p.blood}</span></div>
+      ${r ? `<div class="stat"><span class="s-k">الرقم القومي</span><span class="s-v" style="font-size:var(--t-body)">${p.nid}</span></div>
+             <div class="stat"><span class="s-k">العنوان</span><span class="s-v" style="font-size:var(--t-body)">${p.addr}</span></div>` : ''}
+    </div>`;
 
-  const lrows = labs.length ? labs.map(l => `
-    <div class="row r-day">
-      <span class="c-time">${l.d}</span>
-      <span class="c-stack"><span class="c-name"><bdi dir="ltr">${l.n}</bdi></span><span class="c-sub"><bdi dir="ltr">${l.ref}</bdi> ${l.u}</span></span>
-      <span class="c-type"></span>
-      <span class="c-state ${l.flag === 'طبيعي' ? 'st-done' : 'st-in'}">${l.flag}</span>
-      <span class="c-amt">${l.v}</span>
-      <span class="c-chev"></span>
-    </div>`).join('')
-    : `<div class="foot">مفيش تحاليل مسجّلة.</div>`;
+  const vrows = vs.length ? vs.map(v => row({
+    lead: v.d, title: v.dx, sub: v.doc + (v.open ? ' · مفتوحة' : ''), value: r ? fmt(v.amt) : '', act: r ? '' : 'data-go="visit"'
+  })).join('') : '<div class="empty">مفيش زيارات قبل كده. دي أول زيارة للمريض.</div>';
 
-  return `
-  <div class="actions">
-    ${reception
-      ? `<button class="act primary" id="book">حجز للمريض</button>
-         <button class="act" data-go="money">فاتورة</button>
-         <button class="act quiet">تعديل البيانات</button>
-         <span class="spacer"></span><button class="act quiet">طباعة</button>`
-      : `<button class="act primary" data-go="visit">زيارة جديدة</button>
-         <button class="act quiet">طباعة</button>
-         <span class="spacer"></span><button class="act quiet">السجل كامل</button>`}
-  </div>
+  const irows = inv.length ? inv.map(i => row({
+    lead: i.d, title: `<bdi dir="ltr">${i.no}</bdi>`, sub: i.st, value: fmt(i.amt), chevron: false
+  })).join('') : '<div class="empty">مفيش فواتير.</div>';
 
-  <div class="sec">
-    <div class="sec-h"><h2>تنبيهات</h2></div>
-    <div class="sec-b">
-      <div class="alert"><span class="a-k">حساسية</span><span class="a-v">${p.allergies}</span></div>
-      <div class="alert"><span class="a-k">أمراض مزمنة</span><span class="a-v">${p.chronic}</span></div>
-      ${reception ? '' : `<div class="alert"><span class="a-k">آخر قياس</span><span class="a-v">${p.vit}</span></div>`}
-    </div>
-  </div>
+  const lrows = labs.length ? labs.map(l => row({
+    lead: l.d, title: `<bdi dir="ltr">${l.n}</bdi>`, sub: `<bdi dir="ltr">${l.ref} ${l.u}</bdi>`,
+    value: l.v, state: l.flag === 'طبيعي' ? 'done' : 'in', chevron: false
+  })).join('') : '<div class="empty">مفيش تحاليل مسجّلة.</div>';
 
-  <div class="sec">
-    <div class="sec-h"><h2>بيانات المريض</h2><span class="sec-meta">ملف ${p.file}</span></div>
-    <div class="sec-b">
-      <dl class="dl">
-        <dt>الموبايل</dt><dd>${p.phone}</dd>
-        <dt>النوع</dt><dd>${p.sex}</dd>
-        <dt>السن</dt><dd>${p.age} سنة</dd>
-        <dt>فصيلة الدم</dt><dd>${p.blood}</dd>
-        ${reception ? `<dt>الرقم القومي</dt><dd>${p.nid}</dd><dt>العنوان</dt><dd>${p.addr}</dd>` : ''}
-        <dt>الطبيب</dt><dd>${D.doctors[p.doc].name} — ${D.doctors[p.doc].spec}</dd>
-      </dl>
-    </div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>الزيارات</h2><span class="sec-meta">${vs.length}</span></div>
-    ${vrows}
-  </div>
-
-  ${reception ? `<div class="sec">
-    <div class="sec-h"><h2>الفواتير</h2><span class="sec-meta">${inv.length}</span></div>
-    ${irows}
-  </div>` : ''}
-
-  <div class="sec">
-    <div class="sec-h"><h2>التحاليل</h2><span class="sec-meta">آخر نتيجة · الطبيعي</span></div>
-    ${lrows}
-  </div>
-
-  <div class="foot">${reception
-    ? 'الاستقبال بيشوف البيانات والفلوس والمواعيد. مفيش هنا أي حاجة تخص التشخيص.'
-    : 'الدكتور بيشوف التاريخ والتشخيص والتحاليل. الفواتير على شاشة الاستقبال.'}</div>`;
+  return `${topBar('الملف', { back: 'المرضى' })}${patientBar()}
+    ${section('تنبيهات', '', alerts)}
+    ${section('بيانات المريض', '', data)}
+    ${section('الزيارات', `${vs.length}`, `<div class="rows">${vrows}</div>`)}
+    ${r ? section('الفواتير', `${inv.length}`, `<div class="rows">${irows}</div>`) : ''}
+    ${section('التحاليل', 'آخر نتيجة', `<div class="rows">${lrows}</div>`)}
+    <div class="btn-row">
+      ${r ? `<button class="btn ghost" data-go="booking">حجز للمريض</button>` : `<button class="btn primary" data-go="visit">زيارة جديدة</button>`}
+    </div>`;
 }
 
-/* ---------- the visit (doctor) ---------- */
-function acc(key, title, note, body) {
-  const open = S.open[key] ? ' open' : '';
-  return `<section class="acc${open}">
-    <button class="acc-h" data-open="${key}"><span class="chev">‹</span><h3>${title}</h3><span class="acc-note">${note || ''}</span></button>
-    <div class="acc-b">${body}</div>
-  </section>`;
+function screenBooking() {
+  const b = S.booking;
+  const days = ['النهاردة', 'بكرة', 'السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع'];
+  const slots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00'];
+  const taken = ['09:00', '10:30', '11:30'];
+  const list = Object.entries(D.patients).filter(([k, p]) => !b.q || p.name.includes(b.q) || p.phone.includes(b.q)).slice(0, 4);
+  const picked = b.patient ? D.patients[b.patient] : null;
+
+  return `${topBar('حجز موعد', { back: 'اليوم' })}
+    ${section('المريض', picked ? picked.name : 'اختار المريض', `<div class="rows">
+      ${picked ? row({ title: picked.name, sub: `${picked.age} سنة · ${picked.phone}`, value: 'تغيير', chevron: false, act: 'data-act="unpick"' })
+        : `<div class="pad" style="padding:var(--sp3) var(--sp5)"><div class="field">${I.search}<input id="bq" placeholder="ابحث بالاسم أو الموبايل" value="${b.q}"></div></div>
+           ${list.map(([k, p]) => row({ title: p.name, sub: `${p.age} سنة · ${p.phone}`, act: `data-pick="${k}"` })).join('')}`}
+    </div>`)}
+    ${section('الطبيب', '', `<div class="pad"><div class="segmented">
+      <button data-doc="sara" class="${b.doc === 'sara' ? 'on' : ''}">د. سارة · قلب</button>
+      <button data-doc="omar" class="${b.doc === 'omar' ? 'on' : ''}">د. عمر · جلدية</button>
+    </div></div>`)}
+    ${section('اليوم', '', `<div class="chips">${days.map((d, i) =>
+      `<button class="chip ${b.day === i ? 'on' : ''}" data-day="${i}">${d}</button>`).join('')}</div>`)}
+    ${section('المواعيد المتاحة', `${D.doctors[b.doc].fee} ج.م`, `<div class="slotgrid">${slots.map(s =>
+      `<button class="slot ${taken.includes(s) ? 'off' : ''} ${b.slot === s ? 'on' : ''}" data-slot="${s}" ${taken.includes(s) ? 'disabled' : ''}>${s}</button>`).join('')}</div>`)}
+    <div class="note">الميعاد بيتمسك 10 دقايق، والاستقبال بيبعت رسالة واتساب تأكيد بعد الحجز.</div>
+    <div class="actionbar no-tabs">
+      <button class="btn primary" id="confirm" ${(!b.patient || !b.slot) ? 'disabled' : ''}>تأكيد الحجز${b.slot ? ' · ' + b.slot : ''}</button>
+    </div>`;
 }
 
-function visit() {
+function screenVisit() {
   const p = P();
   const c = D.consult[S.patient] || D.consult.p1;
   const appt = D.appts.find(a => a.p === S.patient) || { t: '10:15', type: 'كشف' };
-  const rx = D.rx.map(r => `<div class="row-rx">
-      <span class="d">${r.d}<br><span class="c-sub">${r.ing}</span></span>
-      <span class="m">${r.dose}</span>
-      <span class="m">${r.freq}</span>
-      <span class="m">${r.days} يوم</span>
-      <span class="x">×</span>
-    </div>`).join('');
 
-  const al = p.allergies;
-  const pickRows = [
-    ['Norvasc 5 mg', 'أملوديبين', ''],
-    ['Concor 5 mg', 'بيسوبرولول', ''],
-    ['Augmentin 1 g', 'أموكسيسيلين', al.indexOf('بنسلين') > -1 ? 'حساسية بنسلين' : ''],
-    ['Aspocid 75 mg', 'أسبرين', al.indexOf('أسبرين') > -1 ? 'حساسية أسبرين' : '']
-  ].map(([n, ing, warn]) => `<div class="p-row">
-      <span class="p-name"${warn ? ' style="text-decoration:line-through;color:var(--ink-4)"' : ''}>${n}</span>
-      <span class="p-sub">${ing}</span>${warn ? `<span class="p-warn">${warn}</span>` : ''}
-    </div>`).join('');
-
-  const hist = (D.visits[S.patient] || []).slice(0, 3).map(v => `
-    <div class="h-row"><span class="h-d">${v.d}</span><span>${v.dx}</span><span class="h-a">${money(v.amt)}</span></div>`).join('');
-
-  return `
-  <div class="actions">
-    <span class="act" style="color:var(--ink-3)">31 ديسمبر · ${appt.t} · ${D.doctors[p.doc].name} · ${appt.type}</span>
-    <span class="spacer"></span>
-    <span class="act" style="color:${S.saved ? 'var(--ink-3)' : 'var(--accent)'};font-weight:600">${S.saved ? 'اتحفظت' : 'مش محفوظة'}</span>
-  </div>
-
-  ${acc('c', 'الشكوى', c.note, `<div class="field"><div class="f-v">${c.complaint}</div></div>`)}
-
-  ${acc('v', 'العلامات الحيوية', 'اتسجلت 10:18', `
-    <div class="vitals">
-      <div class="vit"><div class="v-l">ضغط</div><div class="v-v">${c.bp}</div></div>
-      <div class="vit"><div class="v-l">نبض</div><div class="v-v">${c.pulse}</div></div>
-      <div class="vit"><div class="v-l">حرارة</div><div class="v-v">${c.temp}</div></div>
-      <div class="vit"><div class="v-l">وزن</div><div class="v-v">${c.w}<small>كجم</small></div></div>
-      <div class="vit"><div class="v-l">طول</div><div class="v-v">${c.h}<small>سم</small></div></div>
-      <div class="vit"><div class="v-l">BMI</div><div class="v-v">${c.bmi}</div></div>
-    </div>`)}
-
-  ${acc('x', 'الفحص', 'مفيش', `<div class="field"><div class="f-v" style="color:var(--ink-4)">اضغط عشان تكتب نتيجة الفحص</div></div>`)}
-
-  ${acc('dx', 'التشخيص', c.dxNote, `
-    <div class="field"><div class="f-l">التشخيص</div><div class="f-v">${c.dx}</div></div>
-    <div class="field"><div class="f-l">إضافة دوا</div><input id="drug" placeholder="اكتب اسم الدوا أو المادة الفعالة"></div>
-    <div class="pick">${pickRows}</div>`)}
-
-  ${acc('rx', 'الروشتة', `${D.rx.length} أدوية`, `
-    <div class="rx">
-      <div class="rx-head"><span>الدوا</span><span class="m">الجرعة</span><span class="m">التكرار</span><span class="m">المدة</span><span></span></div>
-      ${rx}
-    </div>`)}
-
-  ${acc('f', 'متابعة', c.followNote, `<div class="field"><div class="f-v">${c.follow}</div></div>`)}
-
-  ${acc('lab', 'تحاليل مطلوبة', '2 مستنية نتيجة', `
-    <div class="hist">
-      <div class="h-row"><span class="h-d">مطلوب</span><span>Hemoglobin · Ferritin</span><span class="h-a">—</span></div>
-      <div class="h-row"><span class="h-d">6/12</span><span>Fasting glucose · HbA1c</span><span class="h-a">96 · 6.1</span></div>
-    </div>`)}
-
-  ${acc('h', 'السجل', `آخر ${Math.min(3, (D.visits[S.patient] || []).length)} زيارات`, `<div class="hist">${hist || '<div class="foot">مفيش زيارات سابقة.</div>'}</div>`)}
-
-  <div class="bottombar">
-    <button class="act primary" id="save">${S.saved ? 'اتحفظت 10:41' : 'حفظ الزيارة'}</button>
-    <span class="spacer"></span>
-    <button class="act quiet">طباعة</button>
-    <button class="act quiet">طلب تحليل</button>
-  </div>`;
-}
-
-/* ---------- money (reception) ---------- */
-function moneyScreen() {
-  const rows = D.appts.filter(a => a.inv !== '—').map(a => {
-    const p = D.patients[a.p];
-    const paid = a.paid;
-    return `<div class="row r-inv${paid ? '' : ' now'}">
-      <span class="c-time">${a.inv.replace('INV-2026-', '')}</span>
-      <span class="c-name">${p.name}</span>
-      <span class="c-type">${paid ? (a.t === '09:30' ? 'فيزا' : 'كاش') : '—'}</span>
-      <span class="c-amt">${money(a.amt)}</span>
-      <span class="c-state ${paid ? 'st-done' : 'st-wait'}">${paid ? 'مدفوعة' : 'مفتوحة'}</span>
-    </div>`;
+  const picks = D.drugs.map(d => {
+    const warn = (d.pen && p.allergies.includes('بنسلين')) ? 'حساسية بنسلين' : (d.asp && p.allergies.includes('أسبرين')) ? 'حساسية أسبرين' : '';
+    return `<div class="p-row ${warn ? 'blocked' : ''}"><span class="p-name">${d.d}</span><span class="p-sub">${d.ing}</span>${warn ? `<span class="p-warn">${warn}</span>` : ''}</div>`;
   }).join('');
 
-  return `
-  <div class="kpis">
-    <div class="kpi"><div class="k-l">إيراد · ج.م</div><div class="k-v">750</div></div>
-    <div class="kpi"><div class="k-l">مصروف · ج.م</div><div class="k-v">150</div></div>
-    <div class="kpi"><div class="k-l">الخزنة · ج.م</div><div class="k-v">600</div></div>
-    <div class="kpi"><div class="k-l">أنصبة · ج.م</div><div class="k-v">210</div></div>
-  </div>
-
-  <div class="actions">
-    <button class="act primary" id="close">${S.closed ? 'اليوم مقفول 5:12 م' : 'اقفل اليوم'}</button>
-    <span class="spacer"></span>
-    <button class="act quiet">مصروف جديد</button>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>فواتير النهاردة</h2><span class="sec-meta">8 من 9</span></div>
-    <div class="thead r-inv"><span>رقم</span><span>المريض</span><span>الطريقة</span><span class="c-amt">المبلغ</span><span>الحالة</span></div>
-    ${rows}
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>مصروفات</h2><span class="sec-meta">1</span></div>
-    <div class="row r-day"><span class="c-time">11:00</span><span class="c-name">جوانتي وسرنجات</span><span class="c-type">مستلزمات</span><span class="c-state st-done">—</span><span class="c-amt">150</span><span class="c-chev"></span></div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>أنصبة الدكاترة</h2><span class="sec-meta">40% من المحصّل</span></div>
-    <div class="row r-day"><span class="c-time">40%</span><span class="c-name">د. سارة أحمد</span><span class="c-type">كشف واحد</span><span class="c-state st-done"></span><span class="c-amt">140</span><span class="c-chev"></span></div>
-    <div class="row r-day"><span class="c-time">40%</span><span class="c-name">د. عمر خالد</span><span class="c-type">متابعة واحدة</span><span class="c-state st-done"></span><span class="c-amt">70</span><span class="c-chev"></span></div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>إقفال اليوم</h2><span class="sec-meta">منى حسن · 5:12 م</span></div>
-    <div class="tot"><span class="t-k">محصّل النهاردة</span><span class="t-v">525</span></div>
-    <div class="tot"><span class="t-k">فاتورة قديمة اتقفلت</span><span class="t-v">225</span></div>
-    <div class="tot"><span class="t-k">مصروف</span><span class="t-v"><bdi dir="ltr">−150</bdi></span></div>
-    <div class="tot grand"><span class="t-k">الصافي في الخزنة</span><span class="t-v">600</span></div>
-  </div>
-
-  <div class="foot">مفتوح على المريض: 775 ج.م في 3 فواتير (محمود علي، نورهان سمير، خالد يوسف). باقي المواعيد لسه محجوزة.</div>`;
-}
-
-/* ---------- my share (doctor) ---------- */
-function shareScreen() {
-  const rows = D.share.map(r => `
-    <div class="row r-day">
-      <span class="c-time">${r.d}</span>
-      <span class="c-name">${D.patients[r.p].name}</span>
-      <span class="c-type">${r.type}</span>
-      <span class="c-state st-done"></span>
-      <span class="c-amt">${money(r.amt)}</span>
-      <span class="c-chev"></span>
+  const rx = D.rx.map(r => `<div class="rxrow">
+      <span class="x-main"><span class="x-name">${r.d}</span><span class="x-meta">${r.ing} · ${r.dose} · ${r.freq} · ${r.days} يوم</span></span>
+      <span class="x-del">${I.x}</span>
     </div>`).join('');
 
-  return `
-  <div class="kpis">
-    <div class="kpi wide"><div class="k-l">مستحق النهاردة · ج.م</div><div class="k-v">140</div></div>
-    <div class="kpi wide"><div class="k-l">مستحق الشهر · ج.م</div><div class="k-v">4,210</div></div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>الكشف اللي اتحسب</h2><span class="sec-meta">4</span></div>
-    <div class="thead r-day"><span>التاريخ</span><span>المريض</span><span>النوع</span><span></span><span class="c-amt">نصيبك</span><span></span></div>
-    ${rows}
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><h2>آخر صرف</h2></div>
-    <div class="tot"><span class="t-k">28 ديسمبر — تحويل إنستاباي</span><span class="t-v">2,100</span></div>
-    <div class="tot"><span class="t-k">الباقي مستحق</span><span class="t-v">4,210</span></div>
-  </div>
-
-  <div class="foot">النصيب بيتحسب على الفواتير المدفوعة بس. الفواتير المفتوحة بتظهرلك لما الاستقبال يحصّلها.</div>`;
+  return `${topBar('الزيارة', { back: 'النهاردة', act: `<span class="t-act">${appt.t} · ${appt.type}</span>` })}${patientBar()}
+    ${section('الشكوى', c.note, `<div class="block"><div class="b-text">${c.complaint}</div></div>`)}
+    ${section('العلامات الحيوية', 'اتسجلت 10:18', `<div class="vitals">
+      <div class="vital"><div class="v-l">ضغط</div><div class="v-v">${c.bp}</div></div>
+      <div class="vital"><div class="v-l">نبض</div><div class="v-v">${c.pulse}</div></div>
+      <div class="vital"><div class="v-l">حرارة</div><div class="v-v">${c.temp}</div></div>
+      <div class="vital"><div class="v-l">وزن</div><div class="v-v">${c.w}<small>كجم</small></div></div>
+    </div>`)}
+    ${section('التشخيص', '', `<div class="block">
+      <div class="b-text">${c.dx}</div>
+      <div class="b-label" style="margin-top:var(--sp4)">إضافة دوا</div>
+      <div class="field">${I.search}<input id="drug" placeholder="اسم الدوا أو المادة الفعالة"></div>
+    </div><div class="pick">${picks}</div>`)}
+    ${section('الروشتة', `${D.rx.length} أدوية`, `<div class="block">${rx}</div>`)}
+    ${section('متابعة', '', `<div class="block"><div class="b-text">متابعة ${c.follow} · ${c.followNote}</div></div>`)}
+    <div class="actionbar">
+      <button class="btn primary" id="save">${S.saved ? 'اتحفظت ✓' : 'حفظ الزيارة'}</button>
+      <button class="btn quiet" data-go="money" style="flex:0 0 120px">فاتورة</button>
+    </div>`;
 }
 
-/* ---------- render ---------- */
-function renderSwitch() {
-  const el = document.getElementById('roleswitch');
-  el.innerHTML = `
-    <button class="rs ${S.role === 'reception' ? 'on' : ''}" data-role="reception">استقبال</button>
-    <span class="cb-sep"></span>
-    <button class="rs ${S.role === 'doctor' ? 'on' : ''}" data-role="doctor">دكتور</button>`;
+function screenMoney() {
+  const rows = D.appts.filter(a => a.inv !== '—').map(a => row({
+    lead: a.inv.replace('INV-2026-', ''),
+    title: D.patients[a.p].name,
+    sub: `${a.type} · ${a.paid ? 'مدفوعة' : 'مفتوحة'}`,
+    value: fmt(a.amt),
+    state: a.paid ? 'done' : '',
+    chevron: false
+  })).join('');
+
+  return `<div class="hero">
+      <div class="h-top"><span class="h-clinic">الفلوس · النهاردة</span><span class="roleswitch">${roleSwitchHTML()}</span></div>
+      <div class="h-big">750 <span style="font-size:var(--t-head);font-weight:500;opacity:.8">ج.م</span></div>
+      <div class="h-sub">محصّل النهاردة · الخزنة 600 · مصروف 150</div>
+    </div>
+    ${section('إقفال اليوم', S.closed ? 'مقفول 5:12 م' : 'مفتوح', `<div class="rows">
+      <div class="stat"><span class="s-k">محصّل النهاردة</span><span class="s-v">525<small>ج.م</small></span></div>
+      <div class="stat"><span class="s-k">فاتورة قديمة اتقفلت</span><span class="s-v">225<small>ج.م</small></span></div>
+      <div class="stat"><span class="s-k">مصروف</span><span class="s-v"><bdi dir="ltr">−150</bdi><small>ج.م</small></span></div>
+      <div class="stat"><span class="s-k">الصافي في الخزنة</span><span class="s-v">600<small>ج.م</small></span></div>
+    </div>`)}
+    ${section('فواتير النهاردة', '8 من 9', `<div class="rows">${rows}</div>`)}
+    ${section('مصروفات', '1', `<div class="rows">${D.expenses.map(e => row({
+      lead: e.t, title: e.d, sub: e.k, value: fmt(e.amt), chevron: false
+    })).join('')}</div>`)}
+    ${section('أنصبة الدكاترة', '40%', `<div class="rows">
+      ${row({ title: 'د. سارة أحمد', sub: 'كشف واحد · 40%', value: '140', chevron: false })}
+      ${row({ title: 'د. عمر خالد', sub: 'متابعة واحدة · 40%', value: '70', chevron: false })}
+    </div>`)}
+    <div class="btn-row"><button class="btn primary" id="close">${S.closed ? 'اليوم مقفول' : 'اقفل اليوم'}</button></div>
+    <div class="note">مفتوح على المريض 775 ج.م في 3 فواتير (محمود علي، نورهان سمير، خالد يوسف).</div>`;
 }
 
-function renderTabs() {
-  const items = NAV[S.role];
-  document.getElementById('tabbar').innerHTML = items.map(([k, label]) =>
-    `<a class="tab ${S.screen === k ? 'on' : ''}" data-go="${k}" href="#${k}">${label}</a>`).join('');
+function screenShare() {
+  return `<div class="hero">
+      <div class="h-top"><span class="h-clinic">نصيبي · د. سارة أحمد</span><span class="roleswitch">${roleSwitchHTML()}</span></div>
+      <div class="h-big">4,210 <span style="font-size:var(--t-head);font-weight:500;opacity:.8">ج.م</span></div>
+      <div class="h-sub">مستحق الشهر · النهاردة 140 · آخر صرف 28/12</div>
+    </div>
+    ${section('الكشف اللي اتحسب', `${D.share.length}`, `<div class="rows">${D.share.map(s => row({
+      lead: s.d, title: D.patients[s.p].name, sub: s.type, value: fmt(s.amt), chevron: false
+    })).join('')}</div>`)}
+    ${section('آخر صرف', '', `<div class="rows">
+      <div class="stat"><span class="s-k">28 ديسمبر — إنستاباي</span><span class="s-v">2,100<small>ج.م</small></span></div>
+      <div class="stat"><span class="s-k">الباقي مستحق</span><span class="s-v">4,210<small>ج.م</small></span></div>
+    </div>`)}
+    <div class="note">النصيب بيتحسب على الفواتير المدفوعة بس.</div>`;
+}
+
+/* ---------- shell ---------- */
+function rail() {
+  return `<aside class="rail">
+    <div class="r-brand">${D.clinic.name}</div>
+    <div class="r-sub">عيادتي بلس · ${D.clinic.code}</div>
+    ${NAV[S.role].map(([k, label, icon]) =>
+      `<button class="navitem ${S.screen === k ? 'on' : ''}" data-go="${k}">${I[icon]}${label}</button>`).join('')}
+    <div class="r-foot">
+      <div class="roleswitch">${roleSwitchHTML()}</div>
+      <div style="margin-top:12px">${isReception() ? 'منى حسن · استقبال' : 'د. سارة أحمد · قلب'}</div>
+    </div>
+  </aside>`;
+}
+
+function tabbar() {
+  return `<nav class="tabbar">${NAV[S.role].map(([k, label, icon]) =>
+    `<button class="tab ${S.screen === k ? 'on' : ''}" data-go="${k}">${I[icon]}<span>${label}</span></button>`).join('')}</nav>`;
+}
+
+function sheet() {
+  if (!S.sheet) return '';
+  return `<div class="sheet-wrap" data-act="closesheet"><div class="sheet">
+    <div class="grab"></div>
+    <h3>${S.sheet.title}</h3>
+    <p>${S.sheet.body}</p>
+    ${S.sheet.code ? `<div class="code">${S.sheet.code}</div>` : ''}
+    <button class="btn primary" data-act="closesheet">تمام</button>
+  </div></div>`;
+}
+
+function screenBody() {
+  switch (S.screen) {
+    case 'home': return screenHome();
+    case 'patients': return screenPatients();
+    case 'file': return screenFile();
+    case 'booking': return screenBooking();
+    case 'visit': return screenVisit();
+    case 'money': return screenMoney();
+    case 'share': return screenShare();
+    default: return screenHome();
+  }
 }
 
 function render() {
-  renderSwitch();
-  document.getElementById('pstrip').innerHTML = strip();
-  const body =
-    S.screen === 'home' ? (S.role === 'reception' ? receptionHome() : doctorHome()) :
-    S.screen === 'file' ? file() :
-    S.screen === 'visit' ? visit() :
-    S.screen === 'money' ? moneyScreen() : shareScreen();
-  document.getElementById('screen').innerHTML = body;
-  renderTabs();
-  document.getElementById('screen').scrollTop = 0;
+  const el = document.getElementById('app');
+  const body = screenBody();
+  el.innerHTML = `<div class="shell">
+    ${rail()}
+    <div class="content"><div class="screen ${body.includes('class="actionbar') ? 'has-bar' : ''}" id="screen">${body}</div></div>
+    ${S.screen === 'booking' ? '' : tabbar()}
+  </div>${sheet()}`;
+  const sc = document.getElementById('screen');
+  if (sc) sc.scrollTop = 0;
 }
 
-function go(screen) {
-  const allowed = NAV[S.role].map(x => x[0]);
-  S.screen = allowed.includes(screen) ? screen : 'home';
-  location.hash = S.screen;
-  render();
-}
-
+/* ---------- events ---------- */
 document.addEventListener('click', e => {
   const role = e.target.closest('[data-role]');
-  if (role) { S.role = role.dataset.role; go('home'); return; }
-  const ov = e.target.closest('[data-openvisit]');
-  if (ov) { S.patient = ov.dataset.openvisit; S.saved = false; go('visit'); return; }
-  const nav = e.target.closest('[data-go]');
-  if (nav) { go(nav.dataset.go); return; }
+  if (role) { S.role = role.dataset.role; S.screen = 'home'; render(); return; }
+
+  const go = e.target.closest('[data-go]');
+  if (go) { S.screen = go.dataset.go; if (S.screen === 'share') S.role = 'doctor'; render(); return; }
+
   const pat = e.target.closest('[data-patient]');
-  if (pat) { S.patient = pat.dataset.patient; S.saved = false; go('file'); return; }
-  const op = e.target.closest('[data-open]');
-  if (op) { const k = op.dataset.open; S.open[k] = !S.open[k]; render(); return; }
+  if (pat) {
+    S.patient = pat.dataset.patient;
+    if (e.target.closest('[data-go]')) { S.screen = e.target.closest('[data-go]').dataset.go; render(); return; }
+    S.screen = 'file'; render(); return;
+  }
+
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { S.booking.patient = pick.dataset.pick; render(); return; }
+
+  const doc = e.target.closest('[data-doc]');
+  if (doc) { S.booking.doc = doc.dataset.doc; S.booking.slot = null; render(); return; }
+
+  const day = e.target.closest('[data-day]');
+  if (day) { S.booking.day = +day.dataset.day; S.booking.slot = null; render(); return; }
+
+  const slot = e.target.closest('[data-slot]');
+  if (slot && !slot.disabled) { S.booking.slot = slot.dataset.slot; render(); return; }
+
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { S.tab = tab.dataset.tab; render(); return; }
+
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    const a = act.dataset.act;
+    if (a === 'closesheet') { S.sheet = null; render(); return; }
+    if (a === 'unpick') { S.booking.patient = null; render(); return; }
+    if (a === 'arrive') {
+      S.sheet = { title: 'تسجيل وصول', body: 'اتسجل وصول نورهان سمير 11:00 وحجزت مكانها في الطابور.' };
+      render(); return;
+    }
+  }
+
+  if (e.target.id === 'confirm') {
+    const p = D.patients[S.booking.patient];
+    S.sheet = { title: 'اتحجز', body: `${p.name} · ${D.doctors[S.booking.doc].name} · ${S.booking.slot}`, code: 'N-4417' };
+    render(); return;
+  }
   if (e.target.id === 'save') { S.saved = true; render(); return; }
-  if (e.target.id === 'add') { S.added = 1; render(); return; }
   if (e.target.id === 'close') { S.closed = true; render(); return; }
-  if (e.target.id === 'book') { S.added = 1; go('home'); return; }
 });
 
-window.addEventListener('hashchange', () => {
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.q = e.target.value; render(); const i = document.getElementById('q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (e.target.id === 'bq') { S.booking.q = e.target.value; render(); const i = document.getElementById('bq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+});
+
+function routeFromHash() {
   const h = location.hash.replace('#', '');
-  if (h && h !== S.screen) { S.screen = NAV[S.role].some(x => x[0] === h) ? h : S.screen; render(); }
-});
-
-const h0 = location.hash.replace('#', '');
-if (h0 === 'doctor') { S.role = 'doctor'; S.screen = 'home'; }
-else if (h0 === 'share') { S.role = 'doctor'; S.screen = 'share'; }
-else if (h0 === 'visit') { S.role = 'doctor'; S.screen = 'visit'; }
-else if (h0 === 'money') { S.role = 'reception'; S.screen = 'money'; }
-else if (h0 === 'file') { S.screen = 'file'; }
+  if (!h) return;
+  if (h === 'doctor') { S.role = 'doctor'; S.screen = 'home'; return; }
+  if (h === 'share') { S.role = 'doctor'; S.screen = 'share'; return; }
+  if (h === 'visit') { S.role = 'doctor'; S.screen = 'visit'; return; }
+  if (['patients', 'file', 'booking', 'money'].includes(h)) { S.screen = h; }
+}
+routeFromHash();
+window.addEventListener('hashchange', () => { routeFromHash(); render(); });
 render();
