@@ -85,6 +85,16 @@ const D = {
     { d: 'Norvasc 5 mg', ing: 'أملوديبين', dose: 'قرص', freq: 'مرة يومياً', days: 30 },
     { d: 'Aspocid 75 mg', ing: 'أسبرين', dose: 'قرص', freq: 'مرة يومياً', days: 30 }
   ],
+  consult: {
+    p1: { note: 'متابعة', complaint: 'بيتابع الضغط. قياس البيت آخر أسبوع 140/90 تقريباً، ومفيش دوخة ولا صداع.',
+          bp: '130/85', pulse: '88', temp: '37.0', w: '82', h: '174', bmi: '27.1',
+          dx: 'ارتفاع ضغط الدم — مستقر على نفس الجرعة', dxNote: 'ضغط مستقر',
+          follow: 'متابعة 21 يناير · قياس الضغط في البيت وتسجيله' },
+    p3: { note: 'كشف', complaint: 'صداع من يومين، وقراءة الضغط في البيت 150/95. بياكل مالح كتير وبيبطل الدوا لما يبقى كويس.',
+          bp: '145/95', pulse: '92', temp: '36.8', w: '88', h: '172', bmi: '29.7',
+          dx: 'ارتفاع ضغط الدم — غير منتظم، محتاج تعديل الجرعة', dxNote: 'ضغط غير منتظم',
+          follow: 'متابعة بعد أسبوعين · تسجيل الضغط مرتين في اليوم' }
+  },
   share: [
     { d: '31/12', p: 'p1', type: 'كشف قلب', base: 350, amt: 140 },
     { d: '29/12', p: 'p5', type: 'متابعة', base: 175, amt: 70 },
@@ -192,7 +202,7 @@ function doctorHome() {
       <button class="nb-name" data-patient="${inRoom.p}">${D.patients[inRoom.p].name}</button>
       <div class="nb-meta">${inRoom.t} · ${inRoom.type} · ملف ${D.patients[inRoom.p].file} · ${D.patients[inRoom.p].age} سنة · ${D.patients[inRoom.p].sex}</div>
       <div class="nb-alert">حساسية ${D.patients[inRoom.p].allergies} · ضغط آخر زيارة ${D.patients[inRoom.p].vit}</div>
-      <div class="nb-act"><button class="act primary" data-go="visit">افتح الزيارة</button></div>
+      <div class="nb-act"><button class="act primary" data-openvisit="${inRoom.p}">افتح الزيارة</button></div>
     </div>` : '';
 
   const nextRows = next.map(a => `
@@ -346,6 +356,8 @@ function acc(key, title, note, body) {
 
 function visit() {
   const p = P();
+  const c = D.consult[S.patient] || D.consult.p1;
+  const appt = D.appts.find(a => a.p === S.patient) || { t: '10:15', type: 'كشف' };
   const rx = D.rx.map(r => `<div class="row-rx">
       <span class="d">${r.d}<br><span class="c-sub">${r.ing}</span></span>
       <span class="m">${r.dose}</span>
@@ -354,38 +366,45 @@ function visit() {
       <span class="x">×</span>
     </div>`).join('');
 
+  const al = p.allergies;
+  const pickRows = [
+    ['Norvasc 5 mg', 'أملوديبين', ''],
+    ['Concor 5 mg', 'بيسوبرولول', ''],
+    ['Augmentin 1 g', 'أموكسيسيلين', al.indexOf('بنسلين') > -1 ? 'حساسية بنسلين' : ''],
+    ['Aspocid 75 mg', 'أسبرين', al.indexOf('أسبرين') > -1 ? 'حساسية أسبرين' : '']
+  ].map(([n, ing, warn]) => `<div class="p-row">
+      <span class="p-name"${warn ? ' style="text-decoration:line-through;color:var(--ink-4)"' : ''}>${n}</span>
+      <span class="p-sub">${ing}</span>${warn ? `<span class="p-warn">${warn}</span>` : ''}
+    </div>`).join('');
+
   const hist = (D.visits[S.patient] || []).slice(0, 3).map(v => `
     <div class="h-row"><span class="h-d">${v.d}</span><span>${v.dx}</span><span class="h-a">${money(v.amt)}</span></div>`).join('');
 
   return `
   <div class="actions">
-    <span class="act" style="color:var(--ink-3)">31 ديسمبر · 10:15 · ${D.doctors[p.doc].name} · كشف</span>
+    <span class="act" style="color:var(--ink-3)">31 ديسمبر · ${appt.t} · ${D.doctors[p.doc].name} · ${appt.type}</span>
     <span class="spacer"></span>
     <span class="act" style="color:${S.saved ? 'var(--ink-3)' : 'var(--accent)'};font-weight:600">${S.saved ? 'اتحفظت' : 'مش محفوظة'}</span>
   </div>
 
-  ${acc('c', 'الشكوى', 'متابعة', `<div class="field"><div class="f-v">بيتابع الضغط. قياس البيت آخر أسبوع 140/90 تقريباً، ومفيش دوخة ولا صداع.</div></div>`)}
+  ${acc('c', 'الشكوى', c.note, `<div class="field"><div class="f-v">${c.complaint}</div></div>`)}
 
   ${acc('v', 'العلامات الحيوية', 'اتسجلت 10:18', `
     <div class="vitals">
-      <div class="vit"><div class="v-l">ضغط</div><div class="v-v">130/85</div></div>
-      <div class="vit"><div class="v-l">نبض</div><div class="v-v">88</div></div>
-      <div class="vit"><div class="v-l">حرارة</div><div class="v-v">37.0</div></div>
-      <div class="vit"><div class="v-l">وزن</div><div class="v-v">82<small>كجم</small></div></div>
-      <div class="vit"><div class="v-l">طول</div><div class="v-v">174<small>سم</small></div></div>
-      <div class="vit"><div class="v-l">BMI</div><div class="v-v">27.1</div></div>
+      <div class="vit"><div class="v-l">ضغط</div><div class="v-v">${c.bp}</div></div>
+      <div class="vit"><div class="v-l">نبض</div><div class="v-v">${c.pulse}</div></div>
+      <div class="vit"><div class="v-l">حرارة</div><div class="v-v">${c.temp}</div></div>
+      <div class="vit"><div class="v-l">وزن</div><div class="v-v">${c.w}<small>كجم</small></div></div>
+      <div class="vit"><div class="v-l">طول</div><div class="v-v">${c.h}<small>سم</small></div></div>
+      <div class="vit"><div class="v-l">BMI</div><div class="v-v">${c.bmi}</div></div>
     </div>`)}
 
   ${acc('x', 'الفحص', 'مفيش', `<div class="field"><div class="f-v" style="color:var(--ink-4)">اضغط عشان تكتب نتيجة الفحص</div></div>`)}
 
-  ${acc('dx', 'التشخيص', 'ضغط مستقر', `
-    <div class="field"><div class="f-l">التشخيص</div><div class="f-v">ارتفاع ضغط الدم — مستقر على نفس الجرعة</div></div>
+  ${acc('dx', 'التشخيص', c.dxNote, `
+    <div class="field"><div class="f-l">التشخيص</div><div class="f-v">${c.dx}</div></div>
     <div class="field"><div class="f-l">إضافة دوا</div><input id="drug" placeholder="اكتب اسم الدوا أو المادة الفعالة"></div>
-    <div class="pick">
-      <div class="p-row"><span class="p-name">Norvasc 5 mg</span><span class="p-sub">أملوديبين</span></div>
-      <div class="p-row"><span class="p-name">Concor 5 mg</span><span class="p-sub">بيسوبرولول</span></div>
-      <div class="p-row"><span class="p-name" style="text-decoration:line-through;color:var(--ink-4)">Augmentin 1 g</span><span class="p-sub">أموكسيسيلين</span><span class="p-warn">حساسية بنسلين</span></div>
-    </div>`)}
+    <div class="pick">${pickRows}</div>`)}
 
   ${acc('rx', 'الروشتة', `${D.rx.length} أدوية`, `
     <div class="rx">
@@ -393,7 +412,7 @@ function visit() {
       ${rx}
     </div>`)}
 
-  ${acc('f', 'متابعة', 'بعد 3 أسابيع', `<div class="field"><div class="f-v">متابعة 21 يناير · قياس الضغط في البيت وتسجيله</div></div>`)}
+  ${acc('f', 'متابعة', 'بعد أسبوعين', `<div class="field"><div class="f-v">${c.follow}</div></div>`)}
 
   ${acc('lab', 'تحاليل مطلوبة', '2 مستنية نتيجة', `
     <div class="hist">
@@ -538,6 +557,8 @@ function go(screen) {
 document.addEventListener('click', e => {
   const role = e.target.closest('[data-role]');
   if (role) { S.role = role.dataset.role; go('home'); return; }
+  const ov = e.target.closest('[data-openvisit]');
+  if (ov) { S.patient = ov.dataset.openvisit; S.saved = false; go('visit'); return; }
   const nav = e.target.closest('[data-go]');
   if (nav) { go(nav.dataset.go); return; }
   const pat = e.target.closest('[data-patient]');
