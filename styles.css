@@ -54,7 +54,7 @@ input{font:inherit;color:inherit;background:none;border:0;outline:0}
   border-inline:1px solid var(--rule);
 }
 .clinicbar{
-  flex:0 0 auto;height:44px;padding:0 var(--s3);
+  flex:0 0 auto;min-height:44px;padding:0 var(--s3);
   padding-top:env(safe-area-inset-top);
   display:flex;align-items:center;justify-content:space-between;
   border-bottom:1px solid var(--rule);
